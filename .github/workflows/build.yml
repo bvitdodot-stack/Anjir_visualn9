@@ -2,17 +2,14 @@ name: Build ANJIR_VISUAL
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main, master ]
-
-permissions:
-  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Zip ni ochish
+        run: unzip -o ./*.zip -d proj
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,5 +18,10 @@ jobs:
         with:
           gradle-version: '8.12'
       - name: Build mod JAR
+        working-directory: proj
         run: gradle build --no-daemon
-      - uses: act
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ANJIR_VISUAL-1.21.4
+          path: proj/build/libs/*.jar
+          if-no-files-found: error
